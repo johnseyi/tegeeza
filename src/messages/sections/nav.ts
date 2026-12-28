@@ -1,0 +1,18 @@
+export const nav = {
+  label: "Workspace",
+  overview: "Buildings",
+  tenants: "Tenant companies",
+  members: "Members",
+  settings: "Settings",
+  requests: "Requests",
+  incidents: "Incidents",
+  personnel: "Maintenance team",
+  work: "My work",
+  company: "Our requests",
+  more: "More",
+  home: "Home",
+  account: "Account",
+  search: "Search requests",
+  searchPlaceholder: "Search by reference, problem or place",
+  signedInAs: "Signed in as",
+} as const;

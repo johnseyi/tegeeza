@@ -1,0 +1,366 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens (GEN-013 revision, docs/DESIGN_SYSTEM.md).
+ * Model: Shopify Polaris's published principles (admin for people who operate things all day):
+ *   neutral grey canvas, light sidebar, crisp white cards with a hairline edge, bevelled
+ *   buttons, 8 px controls, Inter type, dense but calm. Brand on top: deep forest for the top
+ *   bar and the ONE primary action; colour otherwise only means something (status, category).
+ * Components use semantic names only; this file is the only place a colour is born.
+ */
+:root {
+  /* Grounds and text */
+  --background: #f5f6f2; /* canvas (BRAND-001 Canvas) */
+  --foreground: #202b28; /* BRAND-001 Ink */
+  --surface: #ffffff; /* cards */
+  --surface-foreground: #202b28;
+  --muted: #f6f7f5; /* card insets, table header, hover */
+  --muted-strong: #eceeeb; /* pressed, selected neutral */
+  --muted-foreground: #5c6662; /* secondary text, >= 4.5:1 on white and canvas */
+  --line: #e4e6e3; /* hairlines inside a card */
+  --border: #e4e6e3;
+
+  /* Brand roles (configurable) */
+  --primary: #153d35; /* deep forest: the one primary action */
+  --primary-hover: #1c4b41;
+  --primary-foreground: #ffffff;
+  --app-bar: #0f2b25; /* top bar */
+  --app-bar-foreground: #ffffff;
+  --app-bar-muted: #a9c4b9;
+  --app-bar-hover: #1a3d35;
+  --app-bar-field: #1d3b34; /* search field on the top bar */
+  --sidebar: #e9ebe8;
+  --sidebar-hover: #f3f4f2;
+  --sidebar-active: #ffffff;
+  --brand-mark: #3fae8c; /* the mark's accent */
+  --tonal: #e3efe8; /* selected rows, chosen chips */
+  --tonal-hover: #d6e8de;
+  --tonal-strong: #c5ded1;
+  --tonal-foreground: #153d35;
+  --link: #1b6b57;
+  --ring: #237b65;
+  --secondary: #ffffff;
+  --secondary-foreground: #202b28;
+
+  /* Fields */
+  --field: #ffffff;
+  --field-border: #8a938f; /* >= 3:1 against white (WCAG 1.4.11) */
+
+  /* Status pairs: a tint and a dark word. Status is never colour alone. */
+  --positive: #dff3e6;
+  --positive-foreground: #145534;
+  --warning: #ffefc7;
+  --warning-foreground: #6b4300;
+  --critical: #fde3e0;
+  --critical-foreground: #9b1c17;
+  --neutral: #eceeeb;
+  --neutral-foreground: #3d4643;
+  --info: #e0ecfb;
+  --info-foreground: #1b4a7a;
+  --destructive: #c42b1c;
+  --destructive-foreground: #ffffff;
+  --success: #145534;
+
+  /* Problem categories: tile ground + glyph colour (recognition, never meaning alone) */
+  --cat-plumbing: #e0edfb;
+  --cat-plumbing-fg: #1d5fa8;
+  --cat-electrical: #fff1c9;
+  --cat-electrical-fg: #8a5a00;
+  --cat-air: #dcf3f4;
+  --cat-air-fg: #11707a;
+  --cat-lifts: #ece6fb;
+  --cat-lifts-fg: #5b3fb0;
+  --cat-doors: #f6e7dc;
+  --cat-doors-fg: #8a4a1d;
+  --cat-cleaning: #def3ea;
+  --cat-cleaning-fg: #17704f;
+  --cat-pests: #eef1d8;
+  --cat-pests-fg: #5b6516;
+  --cat-safety: #fde3e0;
+  --cat-safety-fg: #a3241c;
+  --cat-other: #eceeeb;
+  --cat-other-fg: #4a5450;
+
+  /* Depth (Polaris-style bevels: a hairline edge plus a short shadow), shape, motion */
+  --shadow-card:
+    0 0 0 1px rgb(31 37 35 / 0.07), 0 1px 2px rgb(31 37 35 / 0.07), 0 1px 0 rgb(31 37 35 / 0.04);
+  --shadow-float:
+    0 0 0 1px rgb(31 37 35 / 0.08), 0 4px 8px rgb(31 37 35 / 0.08), 0 16px 32px rgb(31 37 35 / 0.14);
+  --shadow-button:
+    inset 0 -1px 0 rgb(31 37 35 / 0.2), inset 0 0 0 1px rgb(31 37 35 / 0.12),
+    0 1px 0 rgb(31 37 35 / 0.05);
+  --shadow-button-primary:
+    inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -1px 0 rgb(0 0 0 / 0.4),
+    0 1px 1px rgb(0 0 0 / 0.12);
+  --shadow-nav-active: 0 0 0 1px rgb(31 37 35 / 0.06), 0 1px 1px rgb(31 37 35 / 0.08);
+  --radius: 0.5rem; /* controls: 8 px */
+  --radius-card: 0.75rem; /* cards: 12 px */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Printed signs: paper colours in every theme (never overridden for dark mode). */
+  --sign-paper: #ffffff;
+  --sign-ink: #202b28;
+  --sign-muted: #5c6662;
+  --sign-band: #153d35;
+  --sign-on-band: #ffffff;
+  --sign-band-sub: #c5ded1;
+  --sign-warn-bg: #fbeed3;
+  --sign-warn: #744600;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #101412;
+    --foreground: #e7ecea;
+    --surface: #1a201e;
+    --surface-foreground: #e7ecea;
+    --muted: #202724;
+    --muted-strong: #29312e;
+    --muted-foreground: #a6b2ad;
+    --line: #2c3431;
+    --border: #2c3431;
+
+    --primary: #7fd0b2;
+    --primary-hover: #98dbc2;
+    --primary-foreground: #0b1c17;
+    --app-bar: #0a1f1a;
+    --app-bar-foreground: #e7ecea;
+    --app-bar-muted: #9fbdb1;
+    --app-bar-hover: #133a31;
+    --app-bar-field: #14302a;
+    --sidebar: #141917;
+    --sidebar-hover: #1c2321;
+    --sidebar-active: #252d2a;
+    --brand-mark: #5cc7a4;
+    --tonal: #1f3a32;
+    --tonal-hover: #274840;
+    --tonal-strong: #2e5248;
+    --tonal-foreground: #cfe8dc;
+    --link: #7fd0b2;
+    --ring: #7fd0b2;
+    --secondary: #252d2a;
+    --secondary-foreground: #e7ecea;
+
+    --field: #151a18;
+    --field-border: #75837d;
+
+    --positive: #163a28;
+    --positive-foreground: #9fdcb9;
+    --warning: #3b2b0a;
+    --warning-foreground: #f1c977;
+    --critical: #46191a;
+    --critical-foreground: #f6aba4;
+    --neutral: #29312e;
+    --neutral-foreground: #c6d0cb;
+    --info: #172d45;
+    --info-foreground: #a7c8ec;
+    --destructive: #f28b82;
+    --destructive-foreground: #1d0b0a;
+    --success: #9fdcb9;
+
+    --cat-plumbing: #172d45;
+    --cat-plumbing-fg: #9cc4f0;
+    --cat-electrical: #3b2b0a;
+    --cat-electrical-fg: #f1c977;
+    --cat-air: #11353a;
+    --cat-air-fg: #8fd6de;
+    --cat-lifts: #2a2347;
+    --cat-lifts-fg: #c3b2f2;
+    --cat-doors: #3a2617;
+    --cat-doors-fg: #e7b58f;
+    --cat-cleaning: #15362a;
+    --cat-cleaning-fg: #92d8b8;
+    --cat-pests: #2e3113;
+    --cat-pests-fg: #cdd78c;
+    --cat-safety: #46191a;
+    --cat-safety-fg: #f6aba4;
+    --cat-other: #29312e;
+    --cat-other-fg: #c6d0cb;
+
+    --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.5);
+    --shadow-float: 0 0 0 1px rgb(255 255 255 / 0.08), 0 16px 32px rgb(0 0 0 / 0.5);
+    --shadow-button: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 1px 0 rgb(0 0 0 / 0.3);
+    --shadow-button-primary: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 1px 1px rgb(0 0 0 / 0.4);
+    --shadow-nav-active: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 1px rgb(0 0 0 / 0.4);
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-foreground: var(--surface-foreground);
+  --color-muted: var(--muted);
+  --color-muted-strong: var(--muted-strong);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-app-bar: var(--app-bar);
+  --color-app-bar-foreground: var(--app-bar-foreground);
+  --color-app-bar-muted: var(--app-bar-muted);
+  --color-app-bar-hover: var(--app-bar-hover);
+  --color-app-bar-field: var(--app-bar-field);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-brand-mark: var(--brand-mark);
+  --color-tonal: var(--tonal);
+  --color-tonal-hover: var(--tonal-hover);
+  --color-tonal-strong: var(--tonal-strong);
+  --color-tonal-foreground: var(--tonal-foreground);
+  --color-link: var(--link);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-field: var(--field);
+  --color-field-border: var(--field-border);
+  --color-positive: var(--positive);
+  --color-positive-foreground: var(--positive-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-critical: var(--critical);
+  --color-critical-foreground: var(--critical-foreground);
+  --color-neutral: var(--neutral);
+  --color-neutral-foreground: var(--neutral-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-cat-plumbing: var(--cat-plumbing);
+  --color-cat-plumbing-fg: var(--cat-plumbing-fg);
+  --color-cat-electrical: var(--cat-electrical);
+  --color-cat-electrical-fg: var(--cat-electrical-fg);
+  --color-cat-air: var(--cat-air);
+  --color-cat-air-fg: var(--cat-air-fg);
+  --color-cat-lifts: var(--cat-lifts);
+  --color-cat-lifts-fg: var(--cat-lifts-fg);
+  --color-cat-doors: var(--cat-doors);
+  --color-cat-doors-fg: var(--cat-doors-fg);
+  --color-cat-cleaning: var(--cat-cleaning);
+  --color-cat-cleaning-fg: var(--cat-cleaning-fg);
+  --color-cat-pests: var(--cat-pests);
+  --color-cat-pests-fg: var(--cat-pests-fg);
+  --color-cat-safety: var(--cat-safety);
+  --color-cat-safety-fg: var(--cat-safety-fg);
+  --color-cat-other: var(--cat-other);
+  --color-cat-other-fg: var(--cat-other-fg);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius-card);
+  --radius-xl: var(--radius-card);
+  --shadow-card: var(--shadow-card);
+  --shadow-float: var(--shadow-float);
+  --shadow-button: var(--shadow-button);
+  --shadow-button-primary: var(--shadow-button-primary);
+  --shadow-nav-active: var(--shadow-nav-active);
+  --ease-out: var(--ease-out);
+  --color-sign-paper: var(--sign-paper);
+  --color-sign-ink: var(--sign-ink);
+  --color-sign-muted: var(--sign-muted);
+  --color-sign-band: var(--sign-band);
+  --color-sign-on-band: var(--sign-on-band);
+  --color-sign-band-sub: var(--sign-band-sub);
+  --color-sign-warn-bg: var(--sign-warn-bg);
+  --color-sign-warn: var(--sign-warn);
+  --font-sans:
+    var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+}
+
+@layer base {
+  :root {
+    accent-color: var(--primary);
+  }
+  * {
+    border-color: var(--border);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-block-end: 96px; /* the phone tab bar never covers a focused field */
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem; /* 15 px on phones; 13 px is reserved for metadata */
+    line-height: 1.5;
+    font-feature-settings: "cv11", "ss01"; /* Inter: single-storey a, open digits */
+    -webkit-font-smoothing: antialiased;
+  }
+  @media (min-width: 1024px) {
+    body {
+      font-size: 0.9375rem; /* 15 px: operational content stays comfortable (GEN-013B §9) */
+      line-height: 1.47;
+    }
+  }
+  /* Tabular figures only where numbers align (Inter's tnum also widens the hyphen). */
+  td,
+  time,
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.012em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  /* Reduced motion: keep instant state changes, drop movement (emil-design-eng). */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Disclosure markers: our own chevron, never the default triangle. */
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Printing a reporting sign: only the sign, on one A4 page (GEN-013 §16). */
+@page {
+  size: A4;
+  margin: 12mm;
+}
+@media print {
+  body {
+    background: #ffffff;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-sign,
+  .print-sign * {
+    visibility: visible;
+  }
+  /* 150 mm wide, centred: the whole sign fits one A4 page with a margin to trim. */
+  .print-sign {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 150mm;
+    max-width: none;
+    box-shadow: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

@@ -1,0 +1,488 @@
+/* Lightweight guest reporting (GEN-009 §3, restyled GEN-013). Hand-written, no framework, no web
+   fonts, no images. Same tokens as the app ("quiet sophistication"); every text pair >= 4.5:1 in
+   light and dark; field borders >= 3:1; focus always visible; targets >= 48 px; reflows at 320 px. */
+:root {
+  color-scheme: light dark;
+  --bg: #f5f6f2; /* BRAND-001 Canvas */
+  --fg: #202b28; /* BRAND-001 Ink */
+  --muted: #5c6662;
+  --surface: #ffffff;
+  --line: #e4e6e3;
+  --field-border: #8a938f;
+  --mark: #3fae8c;
+  --c-plumbing: #e0edfb;
+  --f-plumbing: #1d5fa8;
+  --c-electrical: #fff1c9;
+  --f-electrical: #8a5a00;
+  --c-air: #dcf3f4;
+  --f-air: #11707a;
+  --c-lifts: #ece6fb;
+  --f-lifts: #5b3fb0;
+  --c-doors: #f6e7dc;
+  --f-doors: #8a4a1d;
+  --c-cleaning: #def3ea;
+  --f-cleaning: #17704f;
+  --c-pests: #eef1d8;
+  --f-pests: #5b6516;
+  --c-safety: #fde3e0;
+  --f-safety: #a3241c;
+  --c-other: #eceeeb;
+  --f-other: #4a5450;
+  --primary: #153d35;
+  --primary-hover: #1c4b41;
+  --on-primary: #ffffff;
+  --bar: #0f2b25;
+  --on-bar: #ffffff;
+  --tonal: #e2eee7;
+  --tonal-strong: #c5ded1;
+  --on-tonal: #153d35;
+  --link: #1e6e5a;
+  --focus: #237b65;
+  --error: #9e1f1a;
+  --error-bg: #fae3e0;
+  --warn: #744600;
+  --warn-bg: #fbeed3;
+  --shadow: 0 0 0 1px rgb(31 37 35 / 0.07), 0 1px 2px rgb(31 37 35 / 0.07);
+  --bevel: inset 0 -1px 0 rgb(31 37 35 / 0.2), inset 0 0 0 1px rgb(31 37 35 / 0.12);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1513;
+    --fg: #e6ece9;
+    --muted: #a3b0aa;
+    --surface: #18211e;
+    --line: #2c3431;
+    --field-border: #75837d;
+    --mark: #5cc7a4;
+    --c-plumbing: #172d45;
+    --f-plumbing: #9cc4f0;
+    --c-electrical: #3b2b0a;
+    --f-electrical: #f1c977;
+    --c-air: #11353a;
+    --f-air: #8fd6de;
+    --c-lifts: #2a2347;
+    --f-lifts: #c3b2f2;
+    --c-doors: #3a2617;
+    --f-doors: #e7b58f;
+    --c-cleaning: #15362a;
+    --f-cleaning: #92d8b8;
+    --c-pests: #2e3113;
+    --f-pests: #cdd78c;
+    --c-safety: #46191a;
+    --f-safety: #f6aba4;
+    --c-other: #29312e;
+    --f-other: #c6d0cb;
+    --primary: #86cdb2;
+    --primary-hover: #9cd8c1;
+    --on-primary: #0d1d18;
+    --bar: #0b2620;
+    --on-bar: #e6ece9;
+    --tonal: #213b34;
+    --tonal-strong: #2e5248;
+    --on-tonal: #d3e9de;
+    --link: #86cdb2;
+    --focus: #86cdb2;
+    --error: #f4a9a2;
+    --error-bg: #47191a;
+    --warn: #f2c77a;
+    --warn-bg: #3d2c0b;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 20px rgb(0 0 0 / 0.25);
+    --bevel: inset 0 -1px 0 rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  }
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font:
+    16px/1.5 system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.bar {
+  background: var(--bar);
+  color: var(--on-bar);
+}
+.brand,
+main {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 0.875rem 1rem;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem; /* wordmark clear space >= one lowercase letter height (brand standards) */
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.mark {
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+}
+.mark-bg {
+  fill: var(--mark);
+}
+.mark-ink {
+  stroke: var(--bar);
+}
+.mark-dot {
+  fill: #ffffff;
+  stroke: var(--bar);
+}
+/* Problem-category glyph tiles (recognition; the word is always beside it). */
+.cat {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border-radius: 0.5rem;
+  background: var(--c-other);
+  color: var(--f-other);
+}
+.cat svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: currentColor;
+}
+.cat-plumbing {
+  background: var(--c-plumbing);
+  color: var(--f-plumbing);
+}
+.cat-electrical {
+  background: var(--c-electrical);
+  color: var(--f-electrical);
+}
+.cat-air_conditioning {
+  background: var(--c-air);
+  color: var(--f-air);
+}
+.cat-lifts {
+  background: var(--c-lifts);
+  color: var(--f-lifts);
+}
+.cat-doors_windows {
+  background: var(--c-doors);
+  color: var(--f-doors);
+}
+.cat-cleaning {
+  background: var(--c-cleaning);
+  color: var(--f-cleaning);
+}
+.cat-pest_control {
+  background: var(--c-pests);
+  color: var(--f-pests);
+}
+.cat-safety_security {
+  background: var(--c-safety);
+  color: var(--f-safety);
+}
+main {
+  padding: 1.5rem 1rem 3rem;
+}
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin: 0 0 1rem;
+  text-wrap: balance;
+}
+h2 {
+  font-size: 1.125rem;
+  line-height: 1.35;
+  margin: 0 0 0.25rem;
+}
+p {
+  margin: 0.25rem 0;
+  overflow-wrap: anywhere;
+}
+.muted,
+.hint {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.strong {
+  font-weight: 600;
+}
+.place {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  font-weight: 700;
+}
+.card,
+.safety,
+.summary,
+.notice {
+  border-radius: 1rem;
+  padding: 1.125rem 1.25rem;
+  margin: 1rem 0;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+/* Safety: one section, never hidden or collapsed (GEN-013B). The fixed statement leads; the
+   building's own guidance follows in regular weight. */
+.safety {
+  border-left: 4px solid var(--warn);
+  font-size: 0.9375rem;
+}
+.safety-title {
+  color: var(--warn);
+  font-weight: 600;
+}
+.guidance {
+  border-top: 1px solid var(--line);
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+}
+.label {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.pre {
+  white-space: pre-wrap;
+}
+.tel {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+}
+.compact {
+  padding: 0.75rem 1rem;
+}
+.compact .guidance {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+}
+.summary,
+.notice {
+  background: var(--error-bg);
+  color: var(--error);
+  box-shadow: none;
+}
+.summary ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}
+.summary a {
+  color: var(--error);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+}
+.error {
+  color: var(--error);
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+.field {
+  border: 0;
+  margin: 1.5rem 0;
+  padding: 0;
+  min-width: 0;
+}
+legend,
+label {
+  font-weight: 600;
+  display: block;
+  margin: 0.75rem 0 0.375rem;
+}
+/* Problem types: large tappable tiles. The chosen tile changes shape AND colour. */
+.choices {
+  display: grid;
+  gap: 0.5rem;
+}
+@media (min-width: 34rem) {
+  .choices {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  font-weight: 500;
+  border-radius: 0.875rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+.choice:has(input:checked) {
+  background: var(--tonal);
+  border: 2px solid var(--primary);
+  font-weight: 700;
+}
+.choice input {
+  width: 1.5rem; /* 24 px: WCAG 2.2 target size for the control itself */
+  height: 1.5rem;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--primary);
+}
+input:not([type="radio"]):not([type="file"]),
+textarea {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.625rem 0.875rem;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--field-border);
+  border-radius: 0.75rem;
+}
+textarea {
+  min-height: 7.5rem;
+}
+input[type="file"] {
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--muted);
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem;
+  border: 1px dashed var(--field-border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+/* The native picker button, styled as the white secondary button ("Add photos" look). */
+input[type="file"]::file-selector-button {
+  font: inherit;
+  font-weight: 600;
+  min-height: 2.75rem;
+  margin-right: 0.75rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 0.625rem;
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: var(--bevel);
+  cursor: pointer;
+}
+/* Optional contact details: one calm group, clearly marked optional. */
+.group {
+  border-radius: 1rem;
+  padding: 0 1.25rem 1.125rem;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.group legend {
+  float: left;
+  width: 100%;
+  margin: 1.125rem 0 0.25rem;
+}
+.group legend + * {
+  clear: left;
+}
+[aria-invalid="true"] {
+  border-color: var(--error) !important;
+  border-width: 2px !important;
+}
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  border-radius: 0.75rem;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.primary:active,
+.secondary:active {
+  transform: scale(0.97);
+}
+.primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  border: 0;
+}
+form .primary {
+  width: 100%;
+  min-height: 3.25rem;
+}
+.secondary {
+  background: var(--surface);
+  color: var(--fg);
+  border: 0;
+  box-shadow: var(--bevel);
+}
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover {
+    background: var(--primary-hover);
+  }
+}
+button[aria-busy="true"] {
+  opacity: 0.7;
+  cursor: progress;
+}
+a {
+  color: var(--link);
+  text-underline-offset: 3px;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.ref {
+  background: var(--tonal);
+  color: var(--on-tonal);
+  box-shadow: none;
+}
+.ref .muted {
+  color: inherit;
+}
+.reference {
+  font-size: 2rem;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.link {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* 0/O, 1/l */
+  font-size: 0.875rem;
+  word-break: break-all;
+  color: var(--muted);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.875rem;
+}
+/* Upload recovery (GEN-011 §5): explanation and sending state. */
+.sending p {
+  font-weight: 600;
+}
+.sending progress {
+  width: 100%;
+  height: 0.5rem;
+  margin: 0.5rem 0 0.75rem;
+  accent-color: var(--primary);
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}

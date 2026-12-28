@@ -1,0 +1,33 @@
+import "server-only";
+import { parseEnv, resolveSiteUrl } from "./env-schema";
+
+/** Validated server environment. Importing this module fails fast on misconfiguration. */
+export const env = parseEnv({
+  APP_ENV: process.env.APP_ENV,
+  NEXT_PUBLIC_SITE_URL: resolveSiteUrl({
+    APP_ENV: process.env.APP_ENV,
+    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+    VERCEL_BRANCH_URL: process.env.VERCEL_BRANCH_URL,
+    VERCEL_URL: process.env.VERCEL_URL,
+  }),
+  SUPABASE_URL: process.env.SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY: process.env.SUPABASE_PUBLISHABLE_KEY,
+  GUEST_REPORTING_ENABLED: process.env.GUEST_REPORTING_ENABLED,
+  GUEST_PHOTOS_ENABLED: process.env.GUEST_PHOTOS_ENABLED,
+  GUEST_EXPERIENCE: process.env.GUEST_EXPERIENCE,
+  INTAKE_DATABASE_URL: process.env.INTAKE_DATABASE_URL,
+  DATABASE_CA_CERT: process.env.DATABASE_CA_CERT,
+  INTAKE_DB_POOL_MAX: process.env.INTAKE_DB_POOL_MAX,
+  INTAKE_SOURCE_SECRET: process.env.INTAKE_SOURCE_SECRET,
+  INTAKE_TRUSTED_IP_HEADER: process.env.INTAKE_TRUSTED_IP_HEADER,
+  NOTIFY_DELIVERY: process.env.NOTIFY_DELIVERY,
+  NOTIFY_DATABASE_URL: process.env.NOTIFY_DATABASE_URL,
+  CRON_SECRET: process.env.CRON_SECRET,
+  NOTIFY_FROM: process.env.NOTIFY_FROM,
+  RESEND_API_KEY: process.env.RESEND_API_KEY,
+  MAILPIT_URL: process.env.MAILPIT_URL,
+  NOTIFY_BACKLOG_ALERT_SECONDS: process.env.NOTIFY_BACKLOG_ALERT_SECONDS,
+  MAINTENANCE_JOBS: process.env.MAINTENANCE_JOBS,
+  TRACKING_LEGACY_PATH: process.env.TRACKING_LEGACY_PATH,
+  MAINTENANCE_DATABASE_URL: process.env.MAINTENANCE_DATABASE_URL,
+});
