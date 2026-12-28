@@ -4,6 +4,8 @@
 
 Multi-tenant building operations platform. Occupants scan a QR sign to report a maintenance problem without an app or an account. Managers triage and assign the work, technicians record the fix, and the person who reported it confirms the result.
 
+![A report going from the sign on the wall to the manager, the technician and back to the person who reported it](docs/images/demo.gif)
+
 ![Request inbox with search, filters, priority, status and assignee](docs/images/request-inbox.png)
 
 *All screenshots use synthetic data.*
