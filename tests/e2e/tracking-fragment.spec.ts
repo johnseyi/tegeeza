@@ -3,6 +3,8 @@
  * Browser emulation only (Chromium desktop and Pixel 7 profiles). Real-device checks on physical
  * iPhone and Android phones are separate and are not claimed here. Synthetic data only.
  */
+import { request as httpRequest } from "node:http";
+
 import { randomBytes, randomUUID } from "node:crypto";
 
 import { expect, test } from "@playwright/test";
@@ -218,20 +220,27 @@ test.describe("TRACKING-001 fragment tracking links", () => {
     });
     expect(big.status()).toBe(413);
     // A streamed body has no Content-Length (chunked transfer encoding).
-    const stream = new ReadableStream({
-      start(controller) {
-        controller.enqueue(new TextEncoder().encode("code=" + "y".repeat(100)));
-        controller.close();
-      },
+    // Sent with node:http because the QR tests may have blocked global fetch in this worker.
+    const chunked = await new Promise<number | undefined>((resolve, reject) => {
+      const req = httpRequest(
+        `${baseURL}/t/open`,
+        {
+          method: "POST",
+          headers: {
+            origin: baseURL!,
+            "content-type": "application/x-www-form-urlencoded",
+            "transfer-encoding": "chunked",
+          },
+        },
+        (res) => {
+          res.resume();
+          resolve(res.statusCode);
+        },
+      );
+      req.on("error", reject);
+      req.end("code=" + "y".repeat(100));
     });
-    const chunked = await fetch(`${baseURL}/t/open`, {
-      method: "POST",
-      headers: { origin: baseURL!, "content-type": "application/x-www-form-urlencoded" },
-      body: stream,
-      duplex: "half",
-      redirect: "manual",
-    } as RequestInit & { duplex: "half" });
-    expect(chunked.status).toBe(411);
+    expect(chunked).toBe(411);
   });
 
   test("T9: a retired path link never authenticates, even with a valid credential", async ({

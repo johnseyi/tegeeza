@@ -140,7 +140,8 @@ test.describe("authentication", () => {
     await page.getByLabel("New password", { exact: true }).fill("short");
     await page.getByLabel("Confirm new password").fill("short");
     await page.getByRole("button", { name: "Save password" }).click();
-    await expect(page.getByText("Use at least 12 characters.")).toBeVisible();
+    // The page introduction repeats this sentence, so check the field error itself.
+    await expect(page.locator("#password-error")).toContainText("Use at least 12 characters.");
     // Password fields are cleared after an error (never preserved); wait for that before retyping.
     await expect(page.getByLabel("New password", { exact: true })).toHaveValue("");
 
